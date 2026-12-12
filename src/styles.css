@@ -168,6 +168,7 @@ button[aria-disabled="true"], button:disabled { cursor: wait; }
 
 #portfolio-introduction h1 { font-size: 3.5rem; }
 #portfolio-introduction img { display: block; width: 100%; border-radius: 0.3rem; }
+#portfolio-introduction img, .project-image img { background-color: var(--line); }
 .intro-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-bottom: 0; }
 .intro-links a { display: inline-block; padding-block: 0.3em; }
 .eyebrow, .project-tools, figcaption {
@@ -336,6 +337,7 @@ repo-update p:last-child { margin-bottom: 0; }
 #no-matches { padding-block: 0.8rem; }
 
 @media (width > 44rem) {
+    html { scrollbar-gutter: stable both-edges; }
     .portfolio-case:has(> figure) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
     .portfolio-case > figure { margin-top: 1.85rem; }
 }
@@ -398,11 +400,21 @@ repo-update p:last-child { margin-bottom: 0; }
     }
 }
 
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    @view-transition { navigation: auto; }
+@keyframes portfolio-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
-::view-transition { pointer-events: none; }
-::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 240ms; }
+
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+
+    ::view-transition { pointer-events: none; }
+    ::view-transition-group(root) { animation: none; }
+    ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
+    /* Leave the old snapshot behind the new one so the background never flashes. */
+    ::view-transition-old(root) { animation: none; }
+    ::view-transition-new(root) { animation: portfolio-fade-in 260ms ease-in-out both; }
+}
 @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }

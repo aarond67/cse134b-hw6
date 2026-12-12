@@ -2,7 +2,8 @@
 <figure class="project-image">
     <picture>
         <source srcset="{{ image.preview }}" type="image/webp">
-        <img src="{{ image.full }}" alt="{{ image.alt | escape }}" width="{{ image.width }}" height="{{ image.height }}" loading="lazy" decoding="async">
+        <img src="{{ image.full }}" alt="{{ image.alt | escape }}" width="{{ image.width }}" height="{{ image.height }}"
+             loading="{{ 'eager' if eagerImage else 'lazy' }}"{% if priorityImage %} fetchpriority="high"{% endif %} decoding="async">
     </picture>
     {% if imageLink %}
     <figcaption><a href="{{ image.full }}">View the full-size screenshot</a></figcaption>

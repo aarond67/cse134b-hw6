@@ -50,6 +50,8 @@ permalink: /projects/index.html
     {% set image = item.image %}
     {% set flow = item.flow %}
     {% set imageLink = true %}
+    {% set eagerImage = loop.first %}
+    {% set priorityImage = loop.first %}
     {% include "project-visual.njk" %}
 </article>
 {% endfor %}

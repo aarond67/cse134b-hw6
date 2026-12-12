@@ -22,7 +22,7 @@ permalink: /index.html
     </header>
     <picture>
         <source srcset="/assets/portrait-small.webp 192w, /assets/portrait.webp 480w" sizes="(max-width: 44rem) 8rem, 10rem" type="image/webp">
-        <img src="/assets/portrait.png" alt="Aaron Delgado standing in front of a waterfall" width="160" height="200" decoding="async">
+        <img src="/assets/portrait.png" alt="Aaron Delgado standing in front of a waterfall" width="160" height="200" loading="eager" fetchpriority="high" decoding="async">
     </picture>
 </section>
 
@@ -54,6 +54,7 @@ permalink: /index.html
         {% set image = item.image %}
         {% set flow = item.flow %}
         {% set imageLink = true %}
+        {% set eagerImage = loop.first %}
         {% include "project-visual.njk" %}
     </article>
     {% endfor %}

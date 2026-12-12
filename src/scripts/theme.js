@@ -19,11 +19,24 @@ function applyTheme(theme) {
 applyTheme(selectedTheme);
 
 themeButton.addEventListener("click", function () {
-    selectedTheme = selectedTheme === "light" ? "dark" : "light";
-    applyTheme(selectedTheme);
+    const nextTheme = selectedTheme === "light" ? "dark" : "light";
+    selectedTheme = nextTheme;
+
+    const update = () => {
+        if (selectedTheme === nextTheme) applyTheme(nextTheme);
+    };
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (typeof document.startViewTransition === "function" && !reduceMotion) {
+        const fade = document.startViewTransition(update);
+        // The theme still updates if the browser skips the animation.
+        fade.ready.catch(() => {});
+    } else {
+        update();
+    }
 
     try {
-        localStorage.setItem("theme", selectedTheme);
+        localStorage.setItem("theme", nextTheme);
     } catch {
         return;
     }
