@@ -29,6 +29,7 @@
   from = "/projects/explore/"
   to = "/projects/"
   status = 301
+  force = true
 
 [[redirects]]
   from = "/contact.html"

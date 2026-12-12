@@ -3,36 +3,9 @@ layout: base.njk
 title: Project Explorer
 description: Find projects by the kind of work you want to see.
 nav: projects
-explorer: true
 permalink: /projects/explore/index.html
 ---
 <header class="page-heading">
-    <p><a href="/projects/">All projects</a></p>
     <h1>Project Explorer</h1>
-    <p>Pick the kind of work you want to see.</p>
+    <p>The topic filter is now on the <a href="/projects/">Projects page</a>.</p>
 </header>
-<form id="project-filter" action="/projects/" hidden>
-    <label for="topic">Project topic</label>
-    <select id="topic" name="topic">
-        <option value="all">All projects</option>
-        <option value="web">Web apps</option>
-        <option value="data">Data and analytics</option>
-        <option value="team">Team projects</option>
-        <option value="embedded">Embedded systems</option>
-    </select>
-    <button type="submit">Find projects</button>
-</form>
-<p id="filter-status" role="status"></p>
-<section id="filter-results" aria-labelledby="results-title" hidden>
-    <h2 id="results-title" tabindex="-1">Matches</h2>
-    <p id="no-matches" hidden>No projects match this topic yet. Choose another topic or see all projects.</p>
-    <ul id="filtered-projects">
-        {% for project in collections.portfolioProjects %}
-        <li data-topics="{{ project.data.topics | default([]) | join(' ') | escape }}">
-            <a href="{{ project.url }}">{{ project.data.title | escape }}</a>
-        </li>
-        {% endfor %}
-    </ul>
-    <p><a href="/projects/explore/" id="change-filter">Choose another topic</a></p>
-</section>
-<noscript><p>The interactive filter needs JavaScript. You can still <a href="/projects/">browse all the project writeups</a>.</p></noscript>
