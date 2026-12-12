@@ -1,0 +1,27 @@
+---
+layout: base.njk
+title: Projects
+description: Project writeups covering what I built, why I built it, and the choices I made.
+nav: projects
+permalink: /projects/index.html
+---
+<header class="page-heading">
+    <p class="eyebrow">What I’ve worked on</p>
+    <h1>Projects</h1>
+    <p>Here’s what each project does, the tools I used, and some of the things I had to figure out along the way.</p>
+    <p><a href="/projects/explore/">Filter projects by topic</a></p>
+</header>
+
+{% for project in collections.portfolioProjects %}
+{% set item = project.data %}
+<article class="portfolio-row">
+    <header>
+        <p class="eyebrow">{{ item.context | escape }}</p>
+        <h2><a href="{{ project.url }}">{{ item.title | escape }}</a></h2>
+        <p>{{ item.summary | escape }}</p>
+        <p class="project-tools"><strong>Tools:</strong> {{ item.tools | join(', ') | escape }}</p>
+    </header>
+    {% set image = item.image %}
+    {% include "project-image.njk" %}
+</article>
+{% endfor %}

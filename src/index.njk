@@ -1,0 +1,43 @@
+---
+layout: base.njk
+title: Home
+description: Aaron Delgado's computer engineering portfolio with projects in web development and data.
+nav: home
+permalink: /index.html
+---
+<section id="portfolio-introduction" aria-labelledby="home-title">
+    <header>
+        <p class="eyebrow">Computer Engineering · UC San Diego</p>
+        <h1 id="home-title">Aaron Delgado</h1>
+        <p>
+            I’m studying computer engineering at UC San Diego. I like building tools that help people
+            make a decision, whether that’s when to go to the gym or what to fix on a website.
+            I’m also interested in robotics and how it can be used in healthcare.
+        </p>
+        <p class="intro-links">
+            <a href="/projects/">See my projects</a>
+            <a href="/about/">More about me</a>
+            <a href="/contact/">Get in touch</a>
+        </p>
+    </header>
+    <picture>
+        <source srcset="/assets/portrait-small.webp 192w, /assets/portrait.webp 480w" sizes="(max-width: 42rem) clamp(120px, 22vw, 160px), 160px" type="image/webp">
+        <img src="/assets/portrait.png" alt="Aaron Delgado standing in front of a waterfall" width="160" height="200" decoding="async">
+    </picture>
+</section>
+
+<section id="featured-projects" aria-labelledby="featured-title">
+    <h2 id="featured-title">Projects I’ve worked on</h2>
+    {% for project in collections.portfolioProjects %}
+    {% set item = project.data %}
+    <article class="portfolio-row">
+        <header>
+            <p class="eyebrow">{{ item.context | escape }}</p>
+            <h3><a href="{{ project.url }}">{{ item.title | escape }}</a></h3>
+            <p>{{ item.summary | escape }}</p>
+        </header>
+        {% set image = item.image %}
+        {% include "project-image.njk" %}
+    </article>
+    {% endfor %}
+</section>

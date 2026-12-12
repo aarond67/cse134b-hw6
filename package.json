@@ -1,0 +1,16 @@
+{
+  "name": "aaron-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "eleventy",
+    "start": "eleventy --serve"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "3.1.8"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  }
+}

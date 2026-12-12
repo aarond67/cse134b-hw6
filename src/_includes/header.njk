@@ -1,0 +1,39 @@
+{% set items = [
+    { name: 'Home', href: '/', key: 'home' },
+    { name: 'Projects', href: '/projects/', key: 'projects' },
+    { name: 'About', href: '/about/', key: 'about' },
+    { name: 'Contact', href: '/contact/', key: 'contact' }
+] %}
+{% macro navigation(variant) %}
+<nav class="{{ variant }}" aria-label="Main navigation">
+    <ul>
+        {% for item in items %}
+        <li><a href="{{ item.href }}"{% if page.url == item.href %} aria-current="page"{% elif nav == item.key %} aria-current="location"{% endif %}>{{ item.name }}</a></li>
+        {% endfor %}
+    </ul>
+</nav>
+{% endmacro %}
+<header>
+    <p><a href="/">{{ site.name }}</a></p>
+    {{ navigation('desktop-nav') }}
+    <button id="theme-toggle" type="button" aria-label="Use dark theme" title="Use dark theme" hidden>
+        <svg class="header-icon icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <use href="/assets/header-icons.svg#moon"></use>
+        </svg>
+        <svg class="header-icon icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <use href="/assets/header-icons.svg#sun"></use>
+        </svg>
+    </button>
+    <details class="mobile-menu">
+        <summary>
+            <svg class="header-icon icon-menu" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <use href="/assets/header-icons.svg#menu"></use>
+            </svg>
+            <svg class="header-icon icon-close" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <use href="/assets/header-icons.svg#close"></use>
+            </svg>
+            Menu
+        </summary>
+        {{ navigation('mobile-nav') }}
+    </details>
+</header>

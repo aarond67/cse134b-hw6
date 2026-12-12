@@ -1,0 +1,38 @@
+---
+layout: base.njk
+nav: projects
+---
+<article class="portfolio-case">
+    <header class="page-heading">
+        <p><a href="/projects/">All projects</a></p>
+        <p class="eyebrow">{{ context | escape }}</p>
+        <h1>{{ title | escape }}</h1>
+        <p>{{ summary | escape }}</p>
+        <p class="project-tools"><strong>Tools:</strong> {{ tools | join(', ') | escape }}</p>
+        {% if demo or repository %}
+        <ul class="project-links">
+            {% if demo %}<li><a href="{{ demo }}">Open the demo</a></li>{% endif %}
+            {% if repository %}<li><a href="{{ repository.url }}">View the GitHub repository</a></li>{% endif %}
+        </ul>
+        {% endif %}
+    </header>
+
+    {% set imageLink = true %}
+    {% include "project-image.njk" %}
+
+    {{ content | safe }}
+
+    {% if repository %}
+    <section class="repo-section" aria-labelledby="repo-heading">
+        <header>
+            <h2 id="repo-heading">Latest code update</h2>
+            <button type="button" id="repo-layout" aria-controls="repo-update" hidden>Use compact view</button>
+        </header>
+        <p>Get the latest commit so you can see what changed and jump straight to the code.</p>
+        <repo-update id="repo-update" data-repo="{{ repository.name }}">
+            <p><a href="{{ repository.url }}">Browse the repository on GitHub</a> to see its commit history.</p>
+        </repo-update>
+        <noscript><p>The live preview needs JavaScript. You can still open the repository using the link above.</p></noscript>
+    </section>
+    {% endif %}
+</article>

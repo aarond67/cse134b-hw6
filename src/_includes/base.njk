@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{{ description | escape }}">
+    <title>{{ title | escape }} | {{ site.name }}</title>
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/scripts/theme.js" defer blocking="render"></script>
+    {% if repository %}<script src="/scripts/repo-update.js" type="module"></script>{% endif %}
+    {% if explorer %}<script src="/scripts/project-explorer.js" type="module"></script>{% endif %}
+</head>
+<body class="{{ bodyClass | default('page-' + nav) }}">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    {% include "header.njk" %}
+    <main id="main-content">
+        {{ content | safe }}
+    </main>
+    {% include "footer.njk" %}
+</body>
+</html>
