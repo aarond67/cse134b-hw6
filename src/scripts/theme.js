@@ -20,14 +20,7 @@ applyTheme(selectedTheme);
 
 themeButton.addEventListener("click", function () {
     selectedTheme = selectedTheme === "light" ? "dark" : "light";
-    const updateTheme = () => applyTheme(selectedTheme);
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (typeof document.startViewTransition === "function" && !reduceMotion) {
-        document.startViewTransition(updateTheme);
-    } else {
-        updateTheme();
-    }
+    applyTheme(selectedTheme);
 
     try {
         localStorage.setItem("theme", selectedTheme);

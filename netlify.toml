@@ -1,6 +1,7 @@
 [build]
   command = "npm run build"
   publish = "_site"
+  functions = "netlify/functions"
 
 [[headers]]
   for = "/*"
@@ -16,6 +17,11 @@
 
 [[redirects]]
   from = "/projects.html"
+  to = "/projects/"
+  status = 301
+
+[[redirects]]
+  from = "/projects/explore/"
   to = "/projects/"
   status = 301
 

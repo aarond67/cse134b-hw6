@@ -23,122 +23,128 @@ class RepoUpdate extends HTMLElement {
     request = null;
 
     connectedCallback() {
-        if (this.button) return;
-
-        this.intro = document.createElement('p');
-        this.intro.textContent = 'The date and first line of the latest commit on the default branch.';
-        this.subject = document.createElement('p');
-        this.subject.className = 'commit-subject';
-        this.commit = document.createElement('p');
-        this.commit.hidden = true;
-        this.date = document.createElement('time');
-        this.link = document.createElement('a');
-        this.commit.append(this.date, ' · ', this.link);
-
-        this.button = document.createElement('button');
-        this.button.type = 'button';
-        this.button.textContent = 'Check latest commit';
-
-        this.status = document.createElement('p');
-        this.status.className = 'repo-status';
-        this.status.setAttribute('role', 'status');
-
-        this.button.addEventListener('click', () => this.loadUpdate());
-        this.prepend(this.intro, this.subject, this.commit, this.button, this.status);
+        const button = this.querySelector('button');
+        if (!button) return;
+        button.addEventListener('click', this.loadUpdate);
+        window.addEventListener('pagehide', this.cancelUpdate);
+        button.hidden = false;
         this.applyLayout();
     }
 
     disconnectedCallback() {
-        this.request?.abort();
+        window.removeEventListener('pagehide', this.cancelUpdate);
+        this.querySelector('button')?.removeEventListener('click', this.loadUpdate);
+        this.cancelUpdate();
     }
 
     attributeChangedCallback() {
-        if (this.intro) this.applyLayout();
+        this.applyLayout();
     }
 
     applyLayout() {
         const compact = this.hasAttribute('compact');
-        this.intro.hidden = compact;
-        this.subject.hidden = compact || !this.subject.textContent;
+        const intro = this.querySelector('.repo-intro');
+        const subject = this.querySelector('.commit-subject');
+        if (intro) intro.hidden = compact;
+        if (subject) subject.hidden = compact || !subject.textContent;
     }
 
-    async loadUpdate() {
+    finishRequest(request) {
+        if (this.request !== request) return;
+        clearTimeout(request.timeout);
+        this.request = null;
+        request.button.removeAttribute('aria-disabled');
+    }
+
+    cancelUpdate = () => {
+        const request = this.request;
+        if (!request) return;
+        this.finishRequest(request);
+        request.controller.abort();
+        const status = this.querySelector('.repo-status');
+        if (status) status.textContent = '';
+    };
+
+    loadUpdate = async event => {
         if (this.request) return;
         const repo = this.dataset.repo;
         if (!/^[\w.-]+\/[\w.-]+$/.test(repo || '')) return;
 
+        const button = event.currentTarget;
+        const status = this.querySelector('.repo-status');
+        const result = this.querySelector('.commit-result');
         const controller = new AbortController();
-        this.request = controller;
         const timeout = setTimeout(() => controller.abort(), 8000);
-        this.button.setAttribute('aria-disabled', 'true');
-        this.status.textContent = 'Checking GitHub…';
+        const request = { button, controller, timeout };
+        this.request = request;
+        button.setAttribute('aria-disabled', 'true');
+        status.textContent = 'Checking GitHub…';
 
         try {
             const response = await fetch('https://api.github.com/repos/' + repo + '/commits?per_page=1', {
                 headers: { Accept: 'application/vnd.github+json' },
                 credentials: 'omit',
                 referrerPolicy: 'no-referrer',
+                redirect: 'error',
                 signal: controller.signal
             });
             if (!response.ok) throw new Error('GitHub returned ' + response.status + '.');
             const commit = readCommit(await response.json(), repo);
-            if (controller.signal.aborted || !this.isConnected) return;
+            if (this.request !== request || controller.signal.aborted || !this.isConnected) return;
 
-            this.subject.textContent = commit.subject;
-            this.date.dateTime = commit.date;
-            this.date.textContent = new Intl.DateTimeFormat('en-US', {
-                dateStyle: 'medium',
-                timeZone: 'UTC'
-            }).format(new Date(commit.date));
-            this.link.href = commit.url;
-            this.link.textContent = 'View commit ' + commit.shortSha;
-            this.commit.hidden = false;
+            const date = document.createElement('time');
+            const stamp = new Date(commit.date);
+            date.dateTime = stamp.toISOString();
+            date.textContent = stamp.toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+            const link = document.createElement('a');
+            link.href = commit.url;
+            link.textContent = 'View commit ' + commit.shortSha;
+
+            this.querySelector('.commit-subject').textContent = commit.subject;
+            result.replaceChildren(date, ' · ', link);
+            result.hidden = false;
             this.applyLayout();
-            this.button.textContent = 'Refresh latest commit';
-            this.status.textContent = 'GitHub update loaded. ' + this.date.textContent + '.';
+            button.textContent = 'Refresh latest commit';
+            status.textContent = 'GitHub update loaded. ' + date.textContent + '.';
         } catch {
-            if (this.isConnected) {
-                this.status.textContent = this.commit.hidden
-                    ? "Couldn't reach the latest update. Try again or browse the repository below."
-                    : "Couldn't refresh the update. The last result is still shown.";
-                this.button.textContent = 'Try again';
-            }
+            if (this.request !== request) return;
+            status.textContent = result.hidden
+                ? "Couldn't reach the latest update. Try again or browse the repository below."
+                : "Couldn't refresh the update. The last result is still shown.";
+            button.textContent = 'Try again';
         } finally {
-            clearTimeout(timeout);
-            this.button.removeAttribute('aria-disabled');
-            this.request = null;
+            this.finishRequest(request);
         }
-    }
+    };
 }
 
 customElements.define('repo-update', RepoUpdate);
-const panel = document.querySelector('#repo-update');
+
 const layoutButton = document.querySelector('#repo-layout');
 const preference = 'portfolio-repo-view';
-let view = 'full';
 
-try {
-    if (localStorage.getItem(preference) === 'compact') view = 'compact';
-} catch {
-    // The default view works even when storage is blocked.
-}
-
-function setView(mode) {
-    const compact = mode === 'compact';
+function applyPreference(compact) {
+    const panel = document.getElementById(layoutButton.getAttribute('aria-controls'));
+    if (!panel) return;
     panel.toggleAttribute('compact', compact);
     layoutButton.textContent = compact ? 'Use full view' : 'Use compact view';
 }
 
-setView(view);
+let compact = false;
+try {
+    compact = localStorage.getItem(preference) === 'compact';
+} catch {
+    // The default view works even when storage is blocked.
+}
+
+applyPreference(compact);
 layoutButton.hidden = false;
 layoutButton.addEventListener('click', () => {
-    view = view === 'compact' ? 'full' : 'compact';
-    setView(view);
+    compact = !compact;
+    applyPreference(compact);
     try {
-        localStorage.setItem(preference, view);
+        localStorage.setItem(preference, compact ? 'compact' : 'full');
     } catch {
-        // The changed view still works for this page.
+        // The view still changes when storage is blocked.
     }
 });
-
-window.addEventListener('pagehide', () => panel.request?.abort());

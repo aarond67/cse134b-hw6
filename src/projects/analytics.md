@@ -2,19 +2,31 @@
 title: Bad Decisions Analytics
 topics: [web, data]
 context: CSE 135 · Web analytics
-summary: I built a way to see where a test store slowed down, what broke, and where visitors stopped during checkout.
+summary: This was my CSE 135 project. I wanted to see where a test store was slow, which errors came up, and where people stopped during checkout.
+homeTitle: Seeing what happens on a website
+homeSummary: I built this for CSE 135 to see what was happening on a test website. It collects activity so I can look through errors, loading times, and how people move from one page to another.
 order: 2
-tools: [PHP, MySQL, JavaScript, Apache, Linux]
+tools: [PHP, MySQL, JavaScript, HTML, CSS, Apache, Linux]
+notes:
+    - label: From the store to the report
+      text: The store sends activity to a collector, which saves it in MySQL. The reporting site uses that data for its reports. I added analyst comments and PDF exports so someone could share a report with their notes.
+    - label: Reading the engagement numbers
+      text: I put raw counts next to actions per page load. A page with only a few loads can still have a high rate, and I wanted the report to show how much activity that number was based on.
+flow:
+    - label: Test store
+      text: Sends activity
+    - label: Collector and MySQL
+      text: Receive and store the data
+    - label: Reporting site
+      text: Shows errors, speed, and checkout drop-off
 repository:
     name: aarond67/CSE135
     url: https://github.com/aarond67/CSE135
 ---
-## What I built
+## How I handled report access
 
-A JavaScript collector sends activity from the test store to the server. The server stores it in MySQL, and a separate reporting site turns it into reports about errors, loading times, and checkout drop-off. I also added analyst comments and PDF exports.
+PHP sessions keep track of who's signed in, and server-side checks control which reports they can see. I used prepared statements for database queries and escaped text before displaying it on a page.
 
-## A decision I made
+## How I deployed it
 
-I wanted the engagement report to show activity people could interpret, so I put actions per page load next to the raw counts. A page with only a few loads can look busy by that measure, so the counts put the rate in context.
-
-On the reporting site, PHP sessions track whether someone is signed in and server-side checks control which reports they can see. I used prepared statements for database queries and escaped text before displaying it.
+The reporting interface mostly uses plain JavaScript and CSS. I set up GitHub Actions to deploy it to my DigitalOcean server, where it runs on Apache.

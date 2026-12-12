@@ -10,9 +10,9 @@ permalink: /index.html
         <p class="eyebrow">Computer Engineering · UC San Diego</p>
         <h1 id="home-title">Aaron Delgado</h1>
         <p>
-            I’m studying computer engineering at UC San Diego. I like building tools that help people
-            make a decision, whether that’s when to go to the gym or what to fix on a website.
-            I’m also interested in robotics and how it can be used in healthcare.
+            These are some of the projects I've worked on. I go over what each one does, how I built it,
+            and a few of the things I had to figure out along the way. I like working through both what
+            someone sees on the page and what has to happen behind it.
         </p>
         <p class="intro-links">
             <a href="/projects/">See my projects</a>
@@ -21,23 +21,40 @@ permalink: /index.html
         </p>
     </header>
     <picture>
-        <source srcset="/assets/portrait-small.webp 192w, /assets/portrait.webp 480w" sizes="(max-width: 42rem) clamp(120px, 22vw, 160px), 160px" type="image/webp">
+        <source srcset="/assets/portrait-small.webp 192w, /assets/portrait.webp 480w" sizes="(max-width: 44rem) 8rem, 10rem" type="image/webp">
         <img src="/assets/portrait.png" alt="Aaron Delgado standing in front of a waterfall" width="160" height="200" decoding="async">
     </picture>
 </section>
+
+<section class="github-activity" aria-labelledby="github-activity-title">
+    <h2 id="github-activity-title">What I’m working on</h2>
+    <p class="github-activity-project">
+        <span id="github-latest-label" hidden>Latest public activity:</span>
+        <a id="github-latest-project" href="{{ site.github }}">See my work on GitHub</a>
+        <span id="github-activity-checked" class="github-activity-meta" hidden></span>
+    </p>
+    <details id="github-recent-commits" hidden>
+        <summary>Recent commits</summary>
+        <ol id="github-commit-list"></ol>
+    </details>
+</section>
+<script src="/scripts/github-activity.js" type="module"></script>
 
 <section id="featured-projects" aria-labelledby="featured-title">
     <h2 id="featured-title">Projects I’ve worked on</h2>
     {% for project in collections.portfolioProjects %}
     {% set item = project.data %}
-    <article class="portfolio-row">
+    <article class="portfolio-row featured-project">
         <header>
-            <p class="eyebrow">{{ item.context | escape }}</p>
-            <h3><a href="{{ project.url }}">{{ item.title | escape }}</a></h3>
-            <p>{{ item.summary | escape }}</p>
+            <p class="eyebrow">{{ item.title | escape }}</p>
+            <h3>{{ item.homeTitle | default(item.context) | escape }}</h3>
+            <p>{{ item.homeSummary | default(item.summary) | escape }}</p>
+            <p class="project-more"><a href="{{ project.url }}">More about {{ item.title | escape }}</a></p>
         </header>
         {% set image = item.image %}
-        {% include "project-image.njk" %}
+        {% set flow = item.flow %}
+        {% set imageLink = true %}
+        {% include "project-visual.njk" %}
     </article>
     {% endfor %}
 </section>

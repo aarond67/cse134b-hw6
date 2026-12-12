@@ -14,7 +14,7 @@
 <body class="{{ bodyClass | default('page-' + nav) }}">
     <a class="skip-link" href="#main-content">Skip to main content</a>
     {% include "header.njk" %}
-    <main id="main-content">
+    <main id="main-content" tabindex="-1">
         {{ content | safe }}
     </main>
     {% include "footer.njk" %}

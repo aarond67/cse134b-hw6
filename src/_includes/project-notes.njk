@@ -1,0 +1,8 @@
+{% if notes %}
+<dl class="project-notes">
+    {% for note in notes %}
+    <dt>{{ note.label | escape }}</dt>
+    <dd>{{ note.text | escape }}</dd>
+    {% endfor %}
+</dl>
+{% endif %}

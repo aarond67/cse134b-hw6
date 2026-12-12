@@ -1,0 +1,12 @@
+{% if image %}
+    {% include "project-image.njk" %}
+{% elif flow %}
+<figure class="project-flow">
+    <ol>
+        {% for step in flow %}
+        <li><strong>{{ step.label | escape }}</strong> <span>{{ step.text | escape }}</span></li>
+        {% endfor %}
+    </ol>
+    <figcaption>How the test store and reports connect.</figcaption>
+</figure>
+{% endif %}

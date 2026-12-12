@@ -7,16 +7,18 @@ permalink: /contact/index.html
 ---
 <header class="page-heading">
     <h1>Contact</h1>
-    <p>Have a question about something I built or want to talk about working together? Email is the easiest way to reach me.</p>
 </header>
 
 <section aria-labelledby="contact-links">
-    <h2 id="contact-links">Where to find me</h2>
+    <h2 id="contact-links">Get in touch</h2>
+    <p>If you want to ask me about a project or talk about working together, you can
+        <a href="mailto:{{ site.email }}">email me directly</a>.
+        My GitHub and LinkedIn are here too if you want to look through more of my work.</p>
     <address>
         <ul class="contact-methods">
-            <li><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
-            <li><a href="{{ site.linkedin }}">LinkedIn</a></li>
-            <li><a href="{{ site.github }}">GitHub</a></li>
+            <li><span>Email</span><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
+            <li><span>LinkedIn</span><a href="{{ site.linkedin }}">Aaron Delgado on LinkedIn</a></li>
+            <li><span>GitHub</span><a href="{{ site.github }}">Aaron Delgado on GitHub</a></li>
         </ul>
     </address>
 </section>

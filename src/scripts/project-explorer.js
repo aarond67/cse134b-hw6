@@ -2,32 +2,51 @@ const form = document.querySelector('#project-filter');
 const topic = document.querySelector('#topic');
 const button = form.querySelector('button');
 const status = document.querySelector('#filter-status');
-const results = document.querySelector('#filter-results');
-const heading = document.querySelector('#results-title');
 const noMatches = document.querySelector('#no-matches');
-const items = Array.from(document.querySelectorAll('#filtered-projects li'));
-const topics = new Set(Array.from(topic.options, option => option.value));
+const clear = document.querySelector('#clear-filter');
+const items = Array.from(document.querySelectorAll('#project-list [data-topics]'));
+const topics = new Map(Array.from(topic.options, option => [option.value, option.textContent]));
 let request = null;
 
-function showCurrentView(focus = false) {
-    const selection = new URL(location.href).searchParams.get('topic');
-    const showResults = topics.has(selection);
-    form.hidden = showResults;
-    results.hidden = !showResults;
-    if (!showResults) {
-        if (focus) topic.focus();
-        return;
-    }
-
-    topic.value = selection;
+function showCurrentView(restoreSelection = true) {
+    const saved = new URL(location.href).searchParams.get('topic');
+    const selection = topics.has(saved) ? saved : 'all';
+    const filtered = selection !== 'all';
+    if (restoreSelection) topic.value = selection;
+    if (!filtered && document.activeElement === clear) topic.focus();
+    clear.hidden = !filtered;
     let visible = 0;
     for (const item of items) {
-        item.hidden = selection !== 'all' && !item.dataset.topics.split(' ').includes(selection);
+        const hide = filtered && !item.dataset.topics.split(' ').includes(selection);
+        if (item.hidden !== hide) item.hidden = hide;
         if (!item.hidden) visible += 1;
     }
-    noMatches.hidden = visible > 0;
-    heading.textContent = visible + (visible === 1 ? ' project found' : ' projects found');
-    if (focus) heading.focus();
+    noMatches.hidden = !filtered || visible !== 0;
+    const count = visible === 1 ? '1 project' : visible + ' projects';
+    status.textContent = filtered ? count + ' for ' + topics.get(selection) + '.' : '';
+}
+
+function setTopic(selection) {
+    const url = new URL(location.href);
+    if (selection === 'all') url.searchParams.delete('topic');
+    else url.searchParams.set('topic', selection);
+    if (url.href !== location.href) history.pushState(null, '', url);
+    showCurrentView();
+}
+
+function finishRequest(active) {
+    if (request !== active) return;
+    clearTimeout(active.timeout);
+    request = null;
+    button.removeAttribute('aria-disabled');
+}
+
+function stopRequest() {
+    const active = request;
+    if (!active) return false;
+    finishRequest(active);
+    active.controller.abort();
+    return true;
 }
 
 async function submitFilter(event) {
@@ -36,9 +55,10 @@ async function submitFilter(event) {
 
     const selection = topic.value;
     const controller = new AbortController();
-    request = controller;
-    const timer = setTimeout(() => controller.abort(), 8000);
-    button.disabled = true;
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    const active = { controller, timeout };
+    request = active;
+    button.setAttribute('aria-disabled', 'true');
     status.textContent = 'Checking your selection…';
 
     try {
@@ -48,6 +68,7 @@ async function submitFilter(event) {
             body: JSON.stringify({ inputs: { topic: selection } }),
             credentials: 'omit',
             referrerPolicy: 'no-referrer',
+            redirect: 'error',
             signal: controller.signal
         });
         if (!response.ok) throw new Error('Validation failed.');
@@ -56,41 +77,34 @@ async function submitFilter(event) {
         if (!topics.has(validatedTopic) || validatedTopic !== selection) {
             throw new Error('Unexpected topic.');
         }
-        if (controller.signal.aborted) return;
+        if (request !== active || controller.signal.aborted) return;
 
-        const url = new URL(location.href);
-        url.searchParams.set('topic', validatedTopic);
-        history.pushState(null, '', url);
-        status.textContent = '';
-        showCurrentView(true);
+        setTopic(validatedTopic);
     } catch {
-        if (request === controller) status.textContent = "Couldn't check that topic. Try again.";
+        if (request === active) status.textContent = "Couldn't check that topic. Try again.";
     } finally {
-        clearTimeout(timer);
-        if (request === controller) {
-            request = null;
-            button.disabled = false;
-        }
+        finishRequest(active);
     }
 }
 
 form.addEventListener('submit', submitFilter);
-document.querySelector('#change-filter').addEventListener('click', event => {
+topic.addEventListener('change', () => {
+    if (stopRequest()) showCurrentView(false);
+});
+clear.addEventListener('click', event => {
     if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
-    const url = new URL(location.href);
-    url.searchParams.delete('topic');
-    history.pushState(null, '', url);
-    showCurrentView(true);
+    stopRequest();
+    setTopic('all');
 });
 
 window.addEventListener('popstate', () => {
-    request?.abort();
-    request = null;
-    button.disabled = false;
-    status.textContent = '';
-    showCurrentView(true);
+    stopRequest();
+    showCurrentView();
 });
-window.addEventListener('pagehide', () => request?.abort());
+window.addEventListener('pagehide', () => {
+    if (stopRequest()) showCurrentView();
+});
 
 showCurrentView();
+form.hidden = false;
