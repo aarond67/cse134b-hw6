@@ -1,3 +1,13 @@
+/* Typed colors can fade without taking a snapshot of the page. */
+@property --page { syntax: "<color>"; inherits: true; initial-value: #f6f4ee; }
+@property --surface { syntax: "<color>"; inherits: true; initial-value: #fff; }
+@property --text { syntax: "<color>"; inherits: true; initial-value: #1f2933; }
+@property --muted { syntax: "<color>"; inherits: true; initial-value: #465566; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #193b56; }
+@property --line { syntax: "<color>"; inherits: true; initial-value: #bac3cc; }
+@property --hover { syntax: "<color>"; inherits: true; initial-value: #e2e8ed; }
+@property --control { syntax: "<color>"; inherits: true; initial-value: #697585; }
+
 :root {
     color-scheme: light;
     --page: #f6f4ee;
@@ -168,7 +178,6 @@ button[aria-disabled="true"], button:disabled { cursor: wait; }
 
 #portfolio-introduction h1 { font-size: 3.5rem; }
 #portfolio-introduction img { display: block; width: 100%; border-radius: 0.3rem; }
-#portfolio-introduction img, .project-image img { background-color: var(--line); }
 .intro-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-bottom: 0; }
 .intro-links a { display: inline-block; padding-block: 0.3em; }
 .eyebrow, .project-tools, figcaption {
@@ -405,16 +414,23 @@ repo-update p:last-child { margin-bottom: 0; }
     to { opacity: 1; }
 }
 
+@keyframes portfolio-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
     @view-transition { navigation: auto; }
 
+    :root { view-transition-name: none; }
+    :root[data-theme-motion] {
+        transition-property: --page, --surface, --text, --muted, --accent, --line, --hover, --control;
+        transition-duration: 180ms;
+        transition-timing-function: ease-out;
+    }
+    main { view-transition-name: portfolio-content; }
     ::view-transition { pointer-events: none; }
-    ::view-transition-group(root) { animation: none; }
-    ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
-    /* Leave the old snapshot behind the new one so the background never flashes. */
-    ::view-transition-old(root) { animation: none; }
-    ::view-transition-new(root) { animation: portfolio-fade-in 260ms ease-in-out both; }
-}
-@media (prefers-reduced-motion: reduce) {
-    ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+    ::view-transition-group(portfolio-content) { animation: none; }
+    ::view-transition-old(portfolio-content) { animation: portfolio-fade-out 180ms ease-in-out both; }
+    ::view-transition-new(portfolio-content) { animation: portfolio-fade-in 180ms ease-in-out both; }
 }

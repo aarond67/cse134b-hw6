@@ -3,6 +3,7 @@ const label = document.querySelector('#github-latest-label');
 const checked = document.querySelector('#github-activity-checked');
 const details = document.querySelector('#github-recent-commits');
 const commits = document.querySelector('#github-commit-list');
+const username = new URL(project.href).pathname.split('/')[1];
 const cacheKey = 'portfolio-github-activity-v1';
 const dateLabel = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
 
@@ -14,10 +15,12 @@ function isActivity(data) {
             /^[a-f\d]{40}$/i.test(commit.sha) && Number.isFinite(Date.parse(commit.date)));
 }
 
-function render(data) {
+function render(data, saved = false) {
     const repositoryUrl = 'https://github.com/' + data.repository;
     project.href = repositoryUrl;
     project.textContent = data.repository.split('/')[1];
+    label.textContent = saved ? 'Last saved activity:' :
+        data.repositoryOnly ? 'Recent activity in:' : 'Latest public activity:';
     label.hidden = false;
     checked.textContent = 'Checked ' + dateLabel.format(new Date(data.checkedAt));
     checked.hidden = false;
@@ -49,25 +52,56 @@ function savedActivity() {
     return null;
 }
 
+async function requestActivity(url, signal) {
+    try {
+        const response = await fetch(url, {
+            headers: { Accept: 'application/json' },
+            signal
+        });
+        return response.ok ? await response.json() : null;
+    } catch {
+        return null;
+    }
+}
+
+async function checkSavedRepository(repository, signal) {
+    const url = new URL('/repos/' + repository + '/commits', 'https://api.github.com');
+    url.search = new URLSearchParams({ author: username, per_page: '3' });
+    const items = await requestActivity(url, signal);
+    if (!Array.isArray(items)) return null;
+    return {
+        repository,
+        repositoryOnly: true,
+        checkedAt: new Date().toISOString(),
+        commits: items.slice(0, 3).map(item => ({
+            message: typeof item?.commit?.message === 'string' ? item.commit.message.trim().split('\n', 1)[0].slice(0, 160) : '',
+            date: item?.commit?.author?.date,
+            sha: item?.sha
+        }))
+    };
+}
+
 async function loadActivity() {
     const saved = savedActivity();
-    if (saved) render(saved);
+    if (saved) render(saved, true);
 
     const controller = new AbortController();
     const cancel = () => controller.abort();
     const timeout = setTimeout(cancel, 12000);
     window.addEventListener('pagehide', cancel, { once: true });
     try {
-        const response = await fetch('/api/github-activity', {
-            headers: { Accept: 'application/json' },
-            signal: controller.signal
-        });
-        if (!response.ok) return;
-        const data = await response.json();
-        if (controller.signal.aborted || !isActivity(data) ||
-            (saved && Date.parse(data.checkedAt) <= Date.parse(saved.checkedAt))) return;
+        let data = await requestActivity('/api/github-activity', controller.signal);
+        const postdatesSaved = activity => isActivity(activity) &&
+            (!saved || saved.repository.toLowerCase() !== activity.repository.toLowerCase() ||
+                Date.parse(activity.commits[0].date) >= Date.parse(saved.commits[0].date));
+        if (!postdatesSaved(data) && saved && !controller.signal.aborted) {
+            data = await checkSavedRepository(saved.repository, controller.signal);
+        }
+        if (controller.signal.aborted || !postdatesSaved(data)) return;
         render(data);
-        localStorage.setItem(cacheKey, JSON.stringify(data));
+        if (!saved || Date.parse(data.checkedAt) >= Date.parse(saved.checkedAt)) {
+            localStorage.setItem(cacheKey, JSON.stringify(data));
+        }
     } catch {
         // Keep the last good result, or leave the GitHub profile link in place.
     } finally {

@@ -1,16 +1,18 @@
 const themeButton = document.querySelector("#theme-toggle");
-let selectedTheme = "light";
+const root = document.documentElement;
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let selectedTheme = readTheme();
 
-try {
-    if (localStorage.getItem("theme") === "dark") {
-        selectedTheme = "dark";
+function readTheme(fallback = "light") {
+    try {
+        return localStorage.getItem("theme") === "dark" ? "dark" : "light";
+    } catch {
+        return fallback;
     }
-} catch {
-    selectedTheme = "light";
 }
 
 function applyTheme(theme) {
-    document.documentElement.dataset.theme = theme;
+    root.dataset.theme = theme;
     const label = theme === "dark" ? "Use light theme" : "Use dark theme";
     themeButton.setAttribute("aria-label", label);
     themeButton.title = label;
@@ -19,27 +21,39 @@ function applyTheme(theme) {
 applyTheme(selectedTheme);
 
 themeButton.addEventListener("click", function () {
-    const nextTheme = selectedTheme === "light" ? "dark" : "light";
-    selectedTheme = nextTheme;
-
-    const update = () => {
-        if (selectedTheme === nextTheme) applyTheme(nextTheme);
-    };
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (typeof document.startViewTransition === "function" && !reduceMotion) {
-        const fade = document.startViewTransition(update);
-        // The theme still updates if the browser skips the animation.
-        fade.ready.catch(() => {});
-    } else {
-        update();
-    }
+    root.toggleAttribute("data-theme-motion", !reduceMotion.matches);
+    selectedTheme = selectedTheme === "light" ? "dark" : "light";
+    applyTheme(selectedTheme);
 
     try {
-        localStorage.setItem("theme", nextTheme);
+        localStorage.setItem("theme", selectedTheme);
     } catch {
-        return;
+        // The current page still uses the selected theme.
     }
 });
 
 themeButton.hidden = false;
+
+window.addEventListener("pageshow", event => {
+    if (!event.persisted) return;
+    root.removeAttribute("data-theme-motion");
+    selectedTheme = readTheme(selectedTheme);
+    applyTheme(selectedTheme);
+});
+
+window.addEventListener("pagereveal", event => {
+    const activation = window.navigation?.activation;
+    if (!activation?.from || activation.navigationType === "reload" || reduceMotion.matches) return;
+
+    // If the browser skips an interrupted navigation fade, animate only the new content.
+    function fadeIn() {
+        if (document.visibilityState !== "visible" || reduceMotion.matches) return;
+        document.querySelector("main")?.animate([{ opacity: 0.65 }, { opacity: 1 }], {
+            duration: 150,
+            easing: "ease-out"
+        });
+    }
+
+    if (event.viewTransition) event.viewTransition.ready.catch(fadeIn);
+    else fadeIn();
+});
